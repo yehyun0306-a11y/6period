@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<title>기체 탐험소</title>
+<meta name="claude:search" content="산소, 헬륨, 질소, 이산화탄소의 성질과 이용 사례를 배우고 기체별 미니게임으로 체험하는 과학 학습 웹앱입니다. 헬륨 풍선 띄우기, 모닥불 산소 조절, 과자봉지 질소 충전, 소화기로 불 끄기 게임이 있습니다. 밝고 둥근 카드 스타일이며 터치와 마우스로 조작합니다.">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1d2433;--mu:#5d6679;--bd:#dde2ee;--ac:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b202b;--tx:#eef1f8;--mu:#a2abbd;--bd:#2b3242;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b202b;--tx:#eef1f8;--mu:#a2abbd;--bd:#2b3242;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{margin:0;font-size:1.6rem}.sub{margin:.2rem 0 14px;color:var(--mu)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+nav button{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:10px 4px;font:inherit;font-weight:700;cursor:pointer}
+nav button small{display:block;font-weight:400;color:var(--mu);font-size:.72rem}
+nav button .e{font-size:1.5rem;display:block}
+nav button.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:1.1rem;color:var(--ac)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.card h3{margin:0 0 4px;font-size:.95rem}
+.card ul{margin:0;padding-left:1.1rem}.card li{margin:2px 0;font-size:.92rem}
+.fact{margin-top:10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,transparent);font-size:.9rem}
+#hud{font-weight:700;margin-bottom:8px;min-height:1.5em}
+.stage{position:relative;height:340px;border-radius:14px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;color:#222}
+.sky{background:linear-gradient(#5aa9ff,#cfe8ff)}.night{background:linear-gradient(#10162b,#2a1f33)}.kit{background:linear-gradient(#fff3d6,#ffe0b0)}.lab{background:linear-gradient(#e8edf5,#c9d2e3)}
+.gauge{position:absolute;top:10px;left:10px;right:10px;height:14px;border-radius:8px;background:rgba(128,128,128,.4);z-index:3}
+.band{position:absolute;top:0;bottom:0;background:#3ecf8ecc;border-radius:6px}
+.mark{position:absolute;top:-3px;width:5px;height:20px;background:#fff;border:1px solid #000;border-radius:3px;transition:left .05s}
+.abs{position:absolute;left:50%;transform:translateX(-50%);text-align:center;line-height:1}
+.zone{position:absolute;left:0;right:0;background:rgba(62,207,142,.28);border-top:2px dashed #1f9d6a;border-bottom:2px dashed #1f9d6a;z-index:1}
+.zone span{position:absolute;right:8px;top:2px;font-size:.78rem;color:#0b6b46;font-weight:700}
+.ground{position:absolute;left:0;right:0;bottom:0;height:30px;background:#6bb06b}
+#ctrl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#ctrl button{flex:1;min-width:130px;border:0;border-radius:12px;padding:14px 10px;font:inherit;font-weight:800;font-size:1rem;color:#fff;background:var(--ac);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#ctrl button.alt{background:#5d6679}
+#ctrl button:active{filter:brightness(.85)}
+.ov{position:absolute;inset:0;background:rgba(10,14,25,.78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;z-index:9}
+.ov b{font-size:1.25rem}.ov p{margin:0;font-size:.95rem;max-width:420px}
+.ov button{border:0;border-radius:10px;padding:10px 22px;font:inherit;font-weight:800;background:#fff;color:#111;cursor:pointer}
+.bag{position:absolute;left:50%;bottom:30px;width:150px;height:170px;transform-origin:bottom center;transform:translateX(-50%);background:#ffd24d;border:4px solid #c98d00;border-radius:18px 18px 40px 40px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;transition:transform .05s}
+.slots{position:absolute;inset:36px 10px 10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:8px}
+.slot{border:3px dashed #9aa6bd;border-radius:14px;background:rgba(255,255,255,.55);font-size:3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}
+.slot small{font-size:.85rem;letter-spacing:2px}
+.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.15)}}
+body{font-family:'Jua','Gamja Flower','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ac) 22%,transparent) 2.5px,transparent 2.5px);background-size:26px 26px;letter-spacing:.01em}
+:root{--bg:#fff6e5;--bd:#f0d9b5}
+h1{font-size:2.1rem;text-align:center;margin-top:4px}
+h1::first-letter{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-8deg)}}
+.sub{text-align:center;font-size:1.05rem}
+nav button{border-width:3px;border-radius:22px;box-shadow:0 5px 0 var(--bd);font-size:1rem;transition:transform .12s}
+nav button:hover{transform:translateY(-3px) rotate(-2deg)}
+nav button.on{background:color-mix(in srgb,var(--ac) 18%,var(--card));transform:translateY(3px);box-shadow:0 2px 0 var(--ac)}
+nav button.on .e{animation:bob 1.2s ease-in-out infinite}
+nav button .e{font-size:1.9rem}
+.card{border:3px solid var(--bd);border-radius:26px;box-shadow:0 6px 0 var(--bd);padding:16px}
+.card h2{font-size:1.35rem}
+.card h3{font-size:1.1rem;margin-bottom:6px}
+.card ul{list-style:none;padding:0}
+.card li{font-size:1.02rem;background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:16px;padding:7px 12px;margin:7px 0}
+.card li::before{content:'⭐ ';font-size:.8em}
+.fact{border:3px dashed var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:18px;font-size:1rem;padding:10px 14px}
+.stage{border:4px solid var(--ac);border-radius:24px}
+#hud{font-size:1.08rem}
+.gauge{height:18px;border-radius:12px;border:2px solid rgba(255,255,255,.8)}
+.mark{height:24px;top:-4px;width:7px;border-radius:5px}
+#ctrl button{border-radius:999px;font-size:1.12rem;padding:15px 12px;box-shadow:0 6px 0 rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s}
+#ctrl button:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.28);filter:none}
+.ov{border-radius:20px}.ov b{font-size:1.5rem}.ov p{font-size:1.05rem}
+.ov button{border-radius:999px;padding:12px 28px;font-size:1.05rem;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.slot{border-radius:22px;border-width:4px}
+.bag{border-radius:28px 28px 50px 50px}
+.deco{position:absolute;pointer-events:none;font-size:2rem;z-index:0;line-height:1}
+.abs{z-index:2}
+.dr{animation:drift 5s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+.tw{animation:tw 1.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+.bobd{animation:bob 2s ease-in-out infinite}
+.ground{height:34px;border-top:6px solid rgba(0,0,0,.12);border-radius:22px 22px 0 0;background:#7ed17e}
+.zone{border-radius:16px;border:3px dashed #1f9d6a;background:rgba(255,255,255,.4)}
+.zone span{font-size:.95rem;background:#fff;border-radius:999px;padding:1px 10px;top:-14px;right:10px}
+#fl{filter:drop-shadow(0 0 16px #ffb347);transform-origin:bottom center;animation:flick .45s ease-in-out infinite alternate}
+@keyframes flick{from{transform:translateX(-50%) rotate(-4deg)}to{transform:translateX(-50%) rotate(4deg) scale(1.06)}}
+#obj{animation:sway 2.2s ease-in-out infinite alternate;transform-origin:bottom center}
+@keyframes sway{from{transform:translateX(-50%) rotate(-4deg)}to{transform:translateX(-50%) rotate(4deg)}}
+.mark{width:20px;height:20px;top:-3px;border-radius:50%;background:#fff;border:4px solid var(--ac);transform:translateX(-50%);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.band{border-radius:10px}
+#hud{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:999px;padding:8px 16px;text-align:center}
+.bag{flex-direction:column;gap:4px;background:linear-gradient(#ffe27a,#ffc83d);border:5px solid #e0a000;box-shadow:inset -10px -8px 0 rgba(255,255,255,.35)}
+.face{font-size:1.5rem;color:#7a4a00;font-weight:700;letter-spacing:2px}
+.slot{border-style:solid;border-color:#fff;border-width:4px;box-shadow:0 6px 0 rgba(0,0,0,.14);background:rgba(255,255,255,.75)}
+.slot:active{transform:translateY(3px)}
+.fire{display:inline-block;animation:wob .35s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #ff9f43)}
+@keyframes wob{from{transform:rotate(-7deg) scale(.95)}to{transform:rotate(7deg) scale(1.1)}}
+.ov .big{font-size:3.6rem;animation:bob 1.2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<main>
+<h1>🧪 기체 탐험소</h1>
+<p class="sub">기체 친구를 골라서 알아보고, 게임으로 직접 해 봐요! 🎮</p>
+<nav id="tabs"></nav>
+<section class="card" id="info"></section>
+<section class="card">
+<h2 id="gt">미션</h2>
+<div id="hud"></div>
+<div class="stage" id="stage"></div>
+<div id="ctrl"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),hud=$('#hud'),ctrl=$('#ctrl');
+const GAS={
+ o2:{n:'산소',f:'O₂',e:'🫁',c:'#e5484d',sub:'불·숨쉬기',
+  p:['무색·무취의 기체, 공기의 약 21%를 차지해요','다른 물질이 타는 것을 도와줘요(조연성). 산소 자신은 타지 않아요','생물이 호흡할 때 꼭 필요해요','물에 조금 녹아 물고기가 숨을 쉴 수 있어요','철을 녹슬게 해요'],
+  u:['병원 산소호흡기, 등산·잠수용 산소통','용접·금속 절단용 산소 토치','로켓 연료를 태우는 산화제','양어장·하수 처리장의 산소 공급(폭기)'],
+  fact:'💡 산소가 너무 적으면 불이 꺼지고, 너무 많으면 불이 갑자기 거세게 타서 위험해요!',
+  mi:'🔥 모닥불을 활활 타오르게! 산소를 알맞게 넣어 불꽃을 초록 구간에서 8초 동안 지켜 보세요.'},
+ he:{n:'헬륨',f:'He',e:'🎈',c:'#e0900b',sub:'풍선·기구',
+  p:['무색·무취, 수소 다음으로 가벼운 기체','공기보다 매우 가벼워서 위로 떠올라요','다른 물질과 거의 반응하지 않고 불에도 타지 않아요(안전)','끓는점이 −269℃로 모든 물질 중 가장 낮아요','마시면 목소리가 높아져요(소리가 빨리 전달)'],
+  u:['풍선, 광고용 애드벌룬, 비행선','기상 관측 기구','MRI의 초전도 자석 냉각','잠수부용 혼합 호흡기체, 용접 보호가스'],
+  fact:'💡 헬륨은 공기보다 가벼워서 풍선이 뜨지만, 시간이 지나면 새어 나가 서서히 내려와요.',
+  mi:'🎁 선물 상자를 하늘로! 헬륨을 넣어 상자를 초록 고도 구간에 3초 동안 띄워 보세요.'},
+ n2:{n:'질소',f:'N₂',e:'🍟',c:'#2f7de1',sub:'포장·냉동',
+  p:['무색·무취, 공기의 약 78%로 가장 많아요','매우 안정해서 다른 물질과 잘 반응하지 않아요','불을 붙이지도, 타지도 않아요','액체 질소는 −196℃의 매우 차가운 물질이에요','물에 거의 녹지 않아요'],
+  u:['과자 봉지 충전(산화와 눅눅함 방지)','액체 질소로 급속 냉동·보관','비료의 원료(암모니아 합성)','타이어, 식품 보존용 충전'],
+  fact:'💡 과자 봉지가 빵빵한 건 양이 많아 보이려는 게 아니라, 과자가 부서지지 않고 상하지 않도록 질소를 채웠기 때문이에요.',
+  mi:'🍟 과자 봉지에 질소를 채워 산소를 몰아내고, 빵빵한 초록 구간에서 밀봉하세요. 터지면 안 돼요!'},
+ co2:{n:'이산화탄소',f:'CO₂',e:'🧯',c:'#2a9d6f',sub:'소화·탄산',
+  p:['무색·무취, 공기보다 약 1.5배 무거워요','불에 타지 않고 타는 것을 돕지도 않아요','물에 녹으면 탄산이 되고, 석회수를 뿌옇게 만들어요','고체 상태는 드라이아이스(−78℃에서 기체로 승화)','식물은 광합성에 이산화탄소를 써요'],
+  u:['소화기: 무거운 CO₂가 불을 덮어 산소를 차단','탄산음료의 톡 쏘는 기포','드라이아이스로 냉장·냉동 보관','온실의 식물 성장 촉진'],
+  fact:'💡 이산화탄소가 공기 중에 너무 많아지면 지구의 온도를 높이는 온실효과가 커져요.',
+  mi:'🧯 번지는 불을 소화기로 꺼 보세요! 불을 눌러 CO₂를 뿌리면 불이 꺼져요. 12개를 끄면 성공, 3개가 타 버리면 실패!'}
+};
+Object.assign(GAS.o2,{
+ p:['색깔도 냄새도 없는 기체예요','공기의 약 5분의 1이 산소예요','사람과 동물, 식물이 숨 쉬는 데 꼭 필요해요','물건이 타는 것을 도와줘요. 산소가 없으면 불이 꺼져요','물에 조금 녹아 있어서 물고기도 숨을 쉴 수 있어요'],
+ u:['숨쉬기 힘든 사람을 돕는 병원 산소 호흡기','산 위나 바닷속에서 쓰는 산소통','쇠를 자르거나 붙일 때 쓰는 뜨거운 불꽃','어항 속 물고기에게 산소를 보내 주는 기포기'],
+ fact:'💡 알고 있나요? 촛불에 유리컵을 덮으면 산소가 줄어서 불이 꺼져요!',
+ mi:'🔥 모닥불이 알맞게 타도록 산소를 넣어 주세요! 게이지를 초록 칸에 8초 동안 지켜요.'});
+Object.assign(GAS.he,{
+ p:['색깔도 냄새도 없는 기체예요','공기보다 훨씬 가벼워서 위로 떠올라요','불에 타지 않아서 안전해요','다른 물질과 만나도 잘 변하지 않아요','마시면 목소리가 높고 웃기게 들려요'],
+ u:['풍선과 애드벌룬','하늘을 나는 비행선','날씨를 알아보는 기상 관측 기구','병원 MRI 기계를 차갑게 식힐 때'],
+ fact:'💡 헬륨 풍선은 헬륨이 조금씩 빠져나가서 시간이 지나면 천천히 내려와요.',
+ mi:'🎁 선물 상자를 하늘로 띄워요! 헬륨을 넣어 상자가 초록 높이에 3초 동안 머물게 해요.'});
+Object.assign(GAS.n2,{
+ p:['색깔도 냄새도 없는 기체예요','공기의 약 5분의 4가 질소예요. 공기에 가장 많아요','다른 물질과 잘 변하지 않아요','불에 타지도 않고, 불을 타게 돕지도 않아요','액체로 만들면 아주 아주 차가워요'],
+ u:['과자가 오래 바삭하도록 과자 봉지에 넣어요','아이스크림을 순식간에 얼리는 액체 질소','식물이 잘 자라게 하는 비료를 만들 때','음식이 상하지 않게 포장할 때'],
+ fact:'💡 과자 봉지가 빵빵한 건 질소가 들어 있어서예요. 과자가 부서지지 않게 지켜 줘요!',
+ mi:'🍟 과자 봉지에 질소를 채워요! 초록 칸까지 채운 다음 밀봉해요. 너무 채우면 펑!'});
+Object.assign(GAS.co2,{
+ p:['색깔도 냄새도 없는 기체예요','공기보다 무거워서 아래로 가라앉아요','불에 타지 않고, 불을 꺼 줘요','물에 녹으면 톡 쏘는 탄산수가 돼요','꽁꽁 얼린 이산화탄소가 드라이아이스예요','식물이 양분을 만들 때 써요'],
+ u:['불을 끄는 소화기','사이다·콜라 속의 톡톡 터지는 거품','아이스크림이 녹지 않게 해 주는 드라이아이스','식물이 잘 자라게 하는 온실'],
+ fact:'💡 우리가 내쉬는 숨에도 이산화탄소가 들어 있어요!',
+ mi:'🧯 번지는 불을 소화기로 꺼요! 불을 눌러 이산화탄소를 뿌리면 꺼져요. 12개를 끄면 성공, 3개가 타 버리면 실패!'});
+let cur=null,stopFn=null;
+function select(k){
+ if(stopFn)stopFn();stopFn=null;cur=k;const g=GAS[k];
+ document.documentElement.style.setProperty('--ac',g.c);
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('#info').innerHTML=`<h2>${g.e} ${g.n} (${g.f})</h2><div class="cols"><div><h3>🔬 이런 성질이 있어요</h3><ul>${g.p.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>🌟 이렇게 쓰여요</h3><ul>${g.u.map(x=>`<li>${x}</li>`).join('')}</ul></div></div><div class="fact">${g.fact}</div>`;
+ $('#gt').textContent='🎮 '+g.n+' 미션';
+ stage.className='stage';ctrl.innerHTML='';hud.textContent=g.mi;
+ stopFn=GAMES[k]();
+}
+$('#tabs').innerHTML=Object.entries(GAS).map(([k,g])=>`<button data-k="${k}"><span class="e">${g.e}</span>${g.n}<small>${g.sub}</small></button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)select(b.dataset.k)};
+function hold(el){const s={on:false};el.addEventListener('pointerdown',e=>{s.on=true;e.preventDefault()});['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,()=>s.on=false));el.addEventListener('contextmenu',e=>e.preventDefault());return s}
+function loop(fn){let id,last=performance.now(),dead=false;const f=t=>{if(dead)return;const dt=Math.min(50,t-last)/16.7;last=t;fn(dt);id=requestAnimationFrame(f)};id=requestAnimationFrame(f);return()=>{dead=true;cancelAnimationFrame(id)}}
+function end(ok,title,msg){
+ if(stopFn){stopFn();stopFn=null}
+ const o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<div class="big">${ok?'🥳':'😢'}</div><b>${ok?'🎉 ':'💥 '}${title}</b><p>${msg}</p><button>다시 하기</button>`;
+ o.querySelector('button').onclick=()=>select(cur);stage.appendChild(o);
+}
+const gauge=(lo,hi)=>`<div class="gauge"><i class="band" style="left:${lo}%;width:${hi-lo}%"></i><b class="mark" id="mk"></b></div>`;
+const mk=v=>{const m=$('#mk');if(m)m.style.left=`calc(${Math.min(100,Math.max(0,v))}% - 2px)`};
+
+const GAMES={
+// ---------- 헬륨 ----------
+he(){
+ stage.className='stage sky';
+ stage.innerHTML=`${gauge(0,0)}<div class="zone" style="bottom:${30+60*2.5}px;height:${20*2.5}px"><span>⭐ 목표 고도 ⭐</span></div><div class="deco dr" style="left:8%;top:60px;font-size:3.2rem">☁️</div><div class="deco dr" style="right:6%;top:160px;font-size:2.6rem;animation-delay:-2s">☁️</div><div class="deco bobd" style="right:10%;top:40px;font-size:2.8rem">🌞</div><div class="deco dr" style="left:40%;top:110px;font-size:1.6rem;animation-delay:-1s">🐦</div><div class="deco" style="left:10%;bottom:30px">🌷</div><div class="deco" style="right:12%;bottom:30px;font-size:2.4rem">🌳</div><div class="ground"></div><div class="abs" id="obj" style="bottom:30px"><div id="bal" style="font-size:30px">🎈</div><div style="font-size:34px">🎁</div></div>`;
+ ctrl.innerHTML='<button id="a">🎈 헬륨 넣기 (꾹 누르기)</button><button id="b" class="alt">💨 헬륨 빼기 (꾹 누르기)</button>';
+ const A=hold($('#a')),B=hold($('#b'));
+ let he=0,y=0,vy=0,t=0;
+ return loop(dt=>{
+  if(A.on)he+=0.55*dt;if(B.on)he-=0.7*dt;he-=0.02*dt;he=Math.max(0,Math.min(100,he));
+  vy=(vy+((he-45)/45)*0.12*dt)*Math.pow(.985,dt);y+=vy*dt;
+  if(y<0){y=0;vy=0}if(y>100){y=100;vy=-vy*.3}
+  $('#obj').style.bottom=(30+y*2.5)+'px';$('#bal').style.fontSize=(30+he*0.7)+'px';
+  mk(he);
+  if(y>=60&&y<=80)t+=dt*16.7/1000;else t=Math.max(0,t-dt*.01);
+  hud.textContent=`헬륨 ${he|0}% · 고도 ${y|0}m · 유지 ${t.toFixed(1)} / 3초`;
+  if(t>=3)end(true,'미션 성공!','헬륨은 공기보다 가벼워서 풍선이 위로 떠올라요. 헬륨이 많으면 올라가고, 적으면 내려와요.');
+ });
+},
+// ---------- 산소 ----------
+o2(){
+ stage.className='stage night';
+ stage.innerHTML=`${gauge(40,65)}<div class="abs" id="fl" style="bottom:70px;font-size:60px">🔥</div><div class="abs" style="bottom:30px;font-size:44px">🪵🪵</div><div class="deco tw" style="left:8%;top:50px">✨</div><div class="deco tw" style="right:10%;top:70px;animation-delay:-.7s">⭐</div><div class="deco tw" style="left:30%;top:95px;animation-delay:-1s;font-size:1.3rem">✨</div><div class="deco bobd" style="right:8%;top:120px;font-size:2.6rem">🌙</div><div class="deco" style="left:7%;bottom:30px;font-size:2.8rem">⛺</div><div class="deco" style="right:11%;bottom:30px;font-size:2.4rem">🦔</div><div class="ground" style="background:#5a4636"></div><div class="abs" style="top:34px;color:#fff;font-size:.85rem;opacity:.85">게이지가 초록 구간 안에 있게 유지하세요</div>`;
+ ctrl.innerHTML='<button id="a">🫁 산소 불어넣기 (꾹 누르기)</button>';
+ const A=hold($('#a'));let o=35,t=0;
+ return loop(dt=>{
+  o-=0.14*dt;if(A.on)o+=0.75*dt;
+  const f=$('#fl');f.style.fontSize=(24+o*0.9)+'px';f.textContent=o>88?'💥':o<8?'💨':'🔥';mk(o);
+  if(o>=40&&o<=65)t+=dt*16.7/1000;else t=Math.max(0,t-dt*.008);
+  hud.textContent=`산소 ${o|0}% · 알맞게 유지 ${t.toFixed(1)} / 8초`;
+  if(o<=0)end(false,'불이 꺼졌어요','산소가 부족하면 불이 꺼져요. 불이 타려면 산소가 꼭 필요해요.');
+  else if(o>=100)end(false,'불이 너무 거세졌어요','산소가 너무 많으면 불이 아주 세게 타서 위험해요. 그래서 산소통은 불 가까이에 두면 안 돼요.');
+  else if(t>=8)end(true,'미션 성공!','산소는 불이 타는 것을 도와줘요. 그래서 산소를 쓰는 곳에서는 불을 조심해야 해요.');
+ });
+},
+// ---------- 질소 ----------
+n2(){
+ stage.className='stage kit';
+ stage.innerHTML=`${gauge(80,98)}<div class="deco bobd" style="left:8%;top:80px">🍪</div><div class="deco bobd" style="right:8%;top:100px;animation-delay:-1s">🥨</div><div class="deco tw" style="left:24%;top:150px;font-size:1.4rem">✨</div><div class="deco tw" style="right:22%;top:200px;font-size:1.4rem;animation-delay:-.6s">✨</div><div class="bag" id="bag"><div style="font-size:2rem">🍟🍟</div><div class="face">◕‿◕</div></div><div class="ground" style="background:#e3b87a"></div><div class="abs" id="ox" style="top:36px;font-size:.95rem;font-weight:700;color:#8a3b00"></div>`;
+ ctrl.innerHTML='<button id="a">💨 질소 주입 (꾹 누르기)</button><button id="s" class="alt">🔒 밀봉하기</button>';
+ const A=hold($('#a'));let f=0,done=false;
+ $('#s').onclick=()=>{
+  if(done)return;done=true;
+  const ox=(21*(1-f/100)).toFixed(1);
+  if(f>=80)end(true,'밀봉 성공!',`봉지 속 산소가 약 ${ox}%로 줄었어요. 질소는 과자를 상하게 하지 않아서 과자가 오래 바삭해요.`);
+  else end(false,'산소가 너무 많이 남았어요',`봉지 속 산소가 약 ${ox}%예요. 산소가 많으면 과자가 쉽게 상해요. 더 채운 다음 밀봉해 보세요.`);
+ };
+ return loop(dt=>{
+  if(A.on)f+=0.5*dt;f=Math.min(101,f);
+  $('#bag').style.transform=`translateX(-50%) scale(${0.65+f*0.0045},${0.55+f*0.0055})`;
+  $('#ox').textContent=`봉지 속 산소 약 ${(21*(1-Math.min(f,100)/100)).toFixed(1)}% · 질소 ${f|0}%`;
+  mk(f);hud.textContent=`질소 충전량 ${f|0}% (초록 구간에서 밀봉!)`;
+  if(f>100){done=true;end(false,'봉지가 터졌어요!','기체를 너무 많이 넣으면 봉지가 빵 터져요. 알맞게 넣어야 해요.')}
+ });
+},
+// ---------- 이산화탄소 ----------
+co2(){
+ stage.className='stage lab';
+ stage.innerHTML='<div class="slots" id="sl"></div>';
+ const sl=$('#sl');let slots=Array(6).fill(null),out=0,burn=0,sp=0,over=false;
+ sl.innerHTML=slots.map((_,i)=>`<button class="slot" data-i="${i}"></button>`).join('');
+ ctrl.innerHTML='<button class="alt" disabled style="opacity:1;background:#2a9d6f">🧯 불을 눌러서 CO₂ 뿌리기!</button>';
+ const els=[...sl.children];
+ const draw=()=>{els.forEach((el,i)=>{const s=slots[i];el.innerHTML=s?`<span class="fire">🔥</span><small>${'☁️'.repeat(s.hp)}</small>`:'<span style="opacity:.35">🍳</span>';el.style.borderColor=s&&s.age>3?'#ff6b6b':'#fff'});
+  hud.textContent=`꺼진 불 ${out} / 12 · 타 버린 불 ${burn} / 3`};
+ sl.onpointerdown=e=>{const el=e.target.closest('.slot');if(!el||over)return;const i=+el.dataset.i,s=slots[i];if(!s)return;
+  s.hp--;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  if(s.hp<=0){slots[i]=null;out++;if(out>=12){over=true;draw();end(true,'모든 불을 껐어요!','이산화탄소는 무겁고 불에 타지 않아요. 불을 덮어서 산소를 막아 주기 때문에 소화기에 쓰여요.')}}
+  draw()};
+ draw();
+ const id=setInterval(()=>{
+  if(over)return;sp+=0.1;
+  slots.forEach((s,i)=>{if(s){s.age+=0.1;if(s.age>=4.5){slots[i]=null;burn++}}});
+  if(sp>=Math.max(0.55,1.1-out*0.04)){sp=0;const free=slots.map((s,i)=>s?-1:i).filter(i=>i>=0);if(free.length)slots[free[Math.random()*free.length|0]]={hp:3,age:0}}
+  draw();
+  if(burn>=3){over=true;end(false,'불이 번졌어요','불이 커지기 전에 재빨리 꺼야 해요. 작은 불일수록 소화기 한 번으로 쉽게 끌 수 있어요.')}
+ },100);
+ return()=>clearInterval(id);
+}
+};
+select('he');
+</script>
+</body>
+</html>
